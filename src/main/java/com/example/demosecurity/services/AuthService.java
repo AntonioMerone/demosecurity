@@ -19,12 +19,13 @@ public class AuthService {
 
     // Controllo credenziali e genero token
     public String checkCredentialAndGenerateToken(LoginDTO body) {
+        //1 cerco l'utente tramite email
         Dipendente found = dipendentiService.findByEmail(body.email());
-
+        //2 confronto le password;  e se è ok genero il token
         if (found.getPassword().equals(body.password())) {
             return jwtTools.generateToken(found);
         }
-
+        // se la password è sbagliata mi da errore 401.
         throw new UnauthorizedException("Credenziali errate");
     }
 }

@@ -26,22 +26,27 @@ public class JWTCheckerFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
+        //1 leggo l'header authorization
         String authHeader = request.getHeader("Authorization");
 
+        //2 se manca o non inizia con BEARER blocco la richiesta. (cioè il client non ha inviato il token).
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             throw new UnauthorizedException("Metti il token nell'header Authorization (Bearer ...)");
         }
 
+        //3 estraggo il token togliendo bearer
         String accessToken = authHeader.substring(7); // toglie "Bearer "
 
+        //4 verifico firma e scadenza
         jwtTools.verifyToken(accessToken);
-
+        //5 se tutto ok lascio proseguire la request al controller.
         filterChain.doFilter(request, response);
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // escludo tutte le rotte /auth/** dal controllo token
+        // login e register devon essere accessibili senza jwt
         return matcher.match("/auth/**", request.getServletPath());
     }
 }

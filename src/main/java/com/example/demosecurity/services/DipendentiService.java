@@ -60,6 +60,8 @@ public class DipendentiService {
     }
 
     public Dipendente findByEmail(String email){
+        // cerco qui nella repository. se non la trovo lancio l'eccezione runtime exception mail.
+        //conviene in questo caso però lanciare la not found exception
         return this.dipendentiRepository.findByEmail(email).orElseThrow(()-> new RuntimeException(email));
     }
 public Dipendente updateDipendente(long dipendenteId, DipendenteDTO payload){
